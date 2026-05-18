@@ -1,0 +1,1463 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Letters Between Monsoons - Visual Novel Prototype</title>
+  <style>
+    :root {
+      --ink: #171413;
+      --paper: #f7ead5;
+      --paper2: #fff6e7;
+      --line: rgba(54, 39, 30, .28);
+      --gold: #d7a94f;
+      --rose: #b15d6b;
+      --teal: #477b83;
+      --green: #546f5b;
+      --night: #11161c;
+      --glass: rgba(14, 13, 14, .62);
+      --soft: rgba(255, 245, 226, .84);
+      --shadow: 0 28px 90px rgba(5, 9, 13, .42);
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body { height: 100%; }
+
+    body {
+      margin: 0;
+      overflow: hidden;
+      color: var(--paper2);
+      background: #0e1014;
+      font-family: ui-serif, Georgia, Cambria, "Times New Roman", serif;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+    }
+
+    .game {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      min-height: 620px;
+      overflow: hidden;
+      background: #111;
+    }
+
+    .scene {
+      position: absolute;
+      inset: 0;
+      transition: opacity .55s ease, filter .55s ease;
+      background:
+        linear-gradient(180deg, rgba(15, 17, 20, .1), rgba(10, 11, 12, .55)),
+        var(--scene-art);
+      background-size: cover;
+      background-position: center;
+      filter: saturate(1.04) contrast(1.03);
+    }
+
+    .scene::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 50% 30%, rgba(255, 247, 224, .22), transparent 32%),
+        linear-gradient(90deg, rgba(18, 17, 23, .52), transparent 30%, transparent 68%, rgba(18, 17, 23, .48));
+      pointer-events: none;
+      mix-blend-mode: soft-light;
+    }
+
+    .scene::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.026) 1px, transparent 1px);
+      background-size: 3px 3px;
+      opacity: .24;
+      pointer-events: none;
+    }
+
+    .scene.bookstore {
+      --scene-art:
+        radial-gradient(circle at 23% 25%, rgba(250, 220, 155, .45), transparent 16%),
+        linear-gradient(120deg, transparent 0 36%, rgba(66, 57, 46, .78) 37% 39%, transparent 40%),
+        linear-gradient(180deg, rgba(89, 54, 35, .95) 0 13%, transparent 13%),
+        repeating-linear-gradient(90deg, rgba(53, 35, 23, .96) 0 72px, rgba(78, 54, 35, .96) 72px 78px, rgba(183, 137, 78, .46) 78px 82px),
+        linear-gradient(145deg, #6d5238, #1c1b20 58%, #101319);
+    }
+
+    .scene.library {
+      --scene-art:
+        radial-gradient(circle at 58% 18%, rgba(255, 244, 210, .52), transparent 18%),
+        linear-gradient(90deg, rgba(70, 52, 38, .92) 0 9%, transparent 9% 91%, rgba(70, 52, 38, .9) 91%),
+        repeating-linear-gradient(90deg, rgba(45, 35, 29, .95) 0 58px, rgba(188, 145, 78, .32) 58px 61px),
+        linear-gradient(180deg, #30424d 0 36%, #46372e 36% 66%, #18171a 66%);
+    }
+
+    .scene.rain {
+      --scene-art:
+        radial-gradient(circle at 62% 21%, rgba(223, 239, 236, .5), transparent 19%),
+        linear-gradient(110deg, transparent 0 45%, rgba(255,255,255,.15) 45% 46%, transparent 47%),
+        linear-gradient(90deg, rgba(21, 35, 42, .96), rgba(79, 112, 115, .8) 48%, rgba(19, 25, 32, .96)),
+        repeating-linear-gradient(90deg, rgba(16, 22, 30, .6) 0 70px, rgba(230, 220, 180, .24) 70px 75px);
+    }
+
+    .scene.stairwell {
+      --scene-art:
+        radial-gradient(circle at 42% 12%, rgba(242, 231, 205, .5), transparent 18%),
+        linear-gradient(160deg, rgba(112, 99, 86, .88) 0 22%, transparent 22%),
+        linear-gradient(18deg, transparent 0 48%, rgba(24,24,24,.54) 48% 52%, transparent 52%),
+        repeating-linear-gradient(180deg, rgba(238, 226, 199, .2) 0 12px, transparent 12px 64px),
+        linear-gradient(130deg, #5e6d6d, #312e32 48%, #121318);
+    }
+
+    .scene.train {
+      --scene-art:
+        radial-gradient(circle at 70% 24%, rgba(255, 235, 180, .55), transparent 14%),
+        linear-gradient(90deg, rgba(33, 31, 35, .92) 0 22%, transparent 22% 78%, rgba(33, 31, 35, .92) 78%),
+        repeating-linear-gradient(90deg, rgba(230, 227, 210, .12) 0 88px, rgba(10, 13, 18, .3) 88px 94px),
+        linear-gradient(180deg, #75858b, #2d3339 46%, #121419);
+    }
+
+    .scene.classroom {
+      --scene-art:
+        radial-gradient(circle at 78% 18%, rgba(255, 232, 174, .5), transparent 15%),
+        linear-gradient(90deg, rgba(36, 40, 44, .9) 0 12%, transparent 12% 88%, rgba(36, 40, 44, .86) 88%),
+        repeating-linear-gradient(90deg, rgba(231, 222, 204, .18) 0 82px, rgba(44, 51, 58, .3) 82px 88px),
+        linear-gradient(180deg, #88979a 0 38%, #6b5b48 38% 62%, #15171b 62%);
+    }
+
+    .scene.dorm {
+      --scene-art:
+        radial-gradient(circle at 18% 20%, rgba(255, 210, 170, .44), transparent 16%),
+        radial-gradient(circle at 78% 36%, rgba(183, 93, 107, .34), transparent 18%),
+        linear-gradient(90deg, rgba(38, 24, 34, .88) 0 19%, transparent 19% 81%, rgba(38, 24, 34, .82) 81%),
+        repeating-linear-gradient(0deg, rgba(255,255,255,.12) 0 54px, rgba(0,0,0,.18) 54px 57px),
+        linear-gradient(145deg, #6b5362, #2b2634 58%, #111217);
+    }
+
+    .scene.canteen {
+      --scene-art:
+        radial-gradient(circle at 33% 20%, rgba(255, 221, 150, .56), transparent 17%),
+        radial-gradient(circle at 70% 66%, rgba(139, 88, 48, .55), transparent 21%),
+        repeating-linear-gradient(90deg, rgba(82, 54, 31, .62) 0 52px, rgba(227, 174, 90, .22) 52px 56px),
+        linear-gradient(160deg, #8b6743, #2f2824 52%, #111317);
+    }
+
+    .scene.courtyard {
+      --scene-art:
+        radial-gradient(circle at 52% 18%, rgba(227, 244, 235, .56), transparent 19%),
+        radial-gradient(circle at 28% 68%, rgba(68, 111, 87, .52), transparent 22%),
+        linear-gradient(180deg, #809da2 0 42%, #35584a 42% 67%, #13171b 67%),
+        repeating-linear-gradient(90deg, rgba(255,255,255,.1) 0 94px, rgba(22, 34, 30, .3) 94px 102px);
+    }
+
+    .scene.festival {
+      --scene-art:
+        radial-gradient(circle at 22% 24%, rgba(255, 215, 117, .7), transparent 8%),
+        radial-gradient(circle at 72% 30%, rgba(215, 94, 122, .54), transparent 11%),
+        radial-gradient(circle at 52% 16%, rgba(109, 171, 183, .55), transparent 9%),
+        repeating-linear-gradient(110deg, transparent 0 38px, rgba(255,255,255,.12) 38px 41px),
+        linear-gradient(150deg, #39263d, #192230 58%, #0d1015);
+    }
+
+    .scene.platform {
+      --scene-art:
+        radial-gradient(circle at 72% 20%, rgba(255, 219, 150, .62), transparent 14%),
+        linear-gradient(90deg, rgba(26, 27, 30, .92) 0 18%, transparent 18% 82%, rgba(26, 27, 30, .9) 82%),
+        repeating-linear-gradient(90deg, rgba(235, 219, 174, .18) 0 110px, rgba(14, 17, 22, .35) 110px 118px),
+        linear-gradient(180deg, #56636b 0 38%, #2f3438 38% 64%, #121419 64%);
+    }
+
+    .scene.notebook {
+      --scene-art:
+        radial-gradient(circle at 52% 32%, rgba(255, 246, 222, .8), transparent 24%),
+        linear-gradient(110deg, rgba(44, 31, 23, .9) 0 24%, transparent 24% 76%, rgba(44, 31, 23, .85) 76%),
+        repeating-linear-gradient(0deg, rgba(75, 55, 40, .14) 0 1px, transparent 1px 35px),
+        linear-gradient(145deg, #a67847, #4a3327 48%, #151318);
+    }
+
+    .scene.results {
+      --scene-art:
+        radial-gradient(circle at 44% 18%, rgba(255, 245, 210, .5), transparent 16%),
+        linear-gradient(90deg, rgba(41, 35, 28, .9) 0 14%, transparent 14% 86%, rgba(41, 35, 28, .86) 86%),
+        repeating-linear-gradient(0deg, rgba(248, 241, 220, .12) 0 46px, rgba(75, 54, 38, .22) 46px 49px),
+        linear-gradient(160deg, #71604d, #24252a 58%, #111319);
+    }
+
+    .rain-layer {
+      position: absolute;
+      inset: -40px;
+      pointer-events: none;
+      opacity: 0;
+      background-image:
+        linear-gradient(105deg, transparent 0 45%, rgba(245,255,255,.42) 47%, transparent 50%),
+        linear-gradient(105deg, transparent 0 45%, rgba(245,255,255,.2) 47%, transparent 50%);
+      background-size: 38px 110px, 61px 160px;
+      animation: rain .7s linear infinite;
+      transition: opacity .45s ease;
+    }
+
+    .rain-on .rain-layer { opacity: .58; }
+
+    @keyframes rain {
+      to { transform: translate3d(-36px, 96px, 0); }
+    }
+
+    .light-leaks,
+    .paper-flecks,
+    .scrapbook-strip {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .light-leaks {
+      background:
+        radial-gradient(circle at 18% 22%, rgba(255, 210, 132, .24), transparent 12%),
+        radial-gradient(circle at 82% 18%, rgba(122, 188, 202, .18), transparent 14%),
+        radial-gradient(circle at 68% 76%, rgba(204, 91, 116, .14), transparent 15%);
+      mix-blend-mode: screen;
+      animation: driftLight 9s ease-in-out infinite alternate;
+    }
+
+    .paper-flecks {
+      opacity: .28;
+      background-image:
+        radial-gradient(circle, rgba(255, 244, 216, .75) 0 1px, transparent 1.5px),
+        radial-gradient(circle, rgba(247, 206, 126, .55) 0 1px, transparent 1.5px);
+      background-size: 110px 120px, 170px 150px;
+      animation: flecks 14s linear infinite;
+    }
+
+    .scrapbook-strip {
+      inset: auto 18px 188px auto;
+      width: min(340px, 38vw);
+      height: 88px;
+      opacity: .75;
+      transform: rotate(-2deg);
+      background:
+        linear-gradient(90deg, #fff8e8 0 28%, transparent 28% 31%, #f2dcc0 31% 63%, transparent 63% 66%, #e7eef0 66% 100%);
+      border: 1px solid rgba(255, 236, 202, .24);
+      border-radius: 8px;
+      box-shadow: 0 20px 48px rgba(0,0,0,.22);
+    }
+
+    .scrapbook-strip::before {
+      content: "";
+      position: absolute;
+      inset: 9px;
+      background:
+        linear-gradient(135deg, rgba(49,63,78,.24), transparent 45%),
+        repeating-linear-gradient(0deg, transparent 0 10px, rgba(79, 59, 42, .16) 10px 11px);
+      border-radius: 5px;
+    }
+
+    @keyframes driftLight {
+      to { transform: translate3d(18px, -10px, 0) scale(1.04); }
+    }
+
+    @keyframes flecks {
+      to { background-position: 80px 140px, -120px 90px; }
+    }
+
+    .cg {
+      position: absolute;
+      left: 50%;
+      bottom: 95px;
+      width: min(820px, 92vw);
+      height: min(520px, 62vh);
+      transform: translateX(-50%);
+      pointer-events: none;
+      filter: drop-shadow(0 25px 45px rgba(0,0,0,.36));
+    }
+
+    .character-art {
+      position: absolute;
+      bottom: 0;
+      width: 42%;
+      height: 100%;
+    }
+
+    .character-art.kabir { left: 8%; }
+    .character-art.aarohi { right: 6%; }
+
+    .body {
+      position: absolute;
+      left: 22%;
+      bottom: 0;
+      width: 56%;
+      height: 58%;
+      border-radius: 48% 48% 18% 18%;
+      background: linear-gradient(110deg, #222a32, #ece5dd 45%, #778a91 46%, #242a31 66%);
+      box-shadow: inset 18px 0 36px rgba(255,255,255,.16), inset -18px 0 38px rgba(0,0,0,.32);
+    }
+
+    .aarohi .body {
+      background: linear-gradient(110deg, #2d3540, #e5ded2 45%, #b56c79 46%, #29272c 68%);
+    }
+
+    .head {
+      position: absolute;
+      left: 31%;
+      top: 18%;
+      width: 37%;
+      aspect-ratio: .78;
+      border-radius: 48% 48% 45% 45%;
+      background: linear-gradient(150deg, #f2c8b7, #d69b91 56%, #8c5b60);
+      box-shadow: inset 9px -15px 24px rgba(81, 40, 42, .22);
+    }
+
+    .hair {
+      position: absolute;
+      left: 25%;
+      top: 8%;
+      width: 50%;
+      height: 50%;
+      border-radius: 50% 50% 46% 42%;
+      background: linear-gradient(145deg, #171923, #39414f 55%, #111217);
+      box-shadow: -8px 20px 0 rgba(18,18,24,.94), 16px 22px 0 rgba(18,18,24,.9);
+    }
+
+    .aarohi .hair {
+      background: linear-gradient(145deg, #49343d, #b76d82 54%, #382b38);
+      box-shadow: -16px 26px 0 rgba(88,50,64,.92), 20px 32px 0 rgba(117,62,77,.86);
+    }
+
+    .bang {
+      position: absolute;
+      top: 15%;
+      width: 14%;
+      height: 33%;
+      border-radius: 0 0 80% 80%;
+      background: rgba(20, 22, 30, .92);
+      transform: rotate(10deg);
+    }
+
+    .aarohi .bang { background: rgba(136, 75, 91, .92); }
+    .bang.one { left: 34%; }
+    .bang.two { left: 47%; height: 42%; transform: rotate(-8deg); }
+    .bang.three { left: 57%; height: 28%; transform: rotate(-18deg); }
+
+    .eye {
+      position: absolute;
+      top: 43%;
+      width: 9%;
+      height: 2.2%;
+      border-radius: 999px;
+      background: rgba(37, 29, 32, .9);
+      box-shadow: 0 1px 0 rgba(255,255,255,.28);
+    }
+
+    .eye.left { left: 39%; }
+    .eye.right { left: 55%; }
+
+    .mouth {
+      position: absolute;
+      left: 48%;
+      top: 62%;
+      width: 9%;
+      height: 1.5%;
+      border-radius: 999px;
+      background: rgba(101, 55, 58, .65);
+    }
+
+    .prop {
+      position: absolute;
+      border-radius: 6px;
+      box-shadow: 0 18px 38px rgba(0,0,0,.32);
+    }
+
+    .book {
+      left: 43%;
+      bottom: 15%;
+      width: 25%;
+      height: 15%;
+      background: linear-gradient(135deg, #fff3dc, #be8f54);
+      transform: rotate(-8deg);
+    }
+
+    .umbrella {
+      left: 5%;
+      top: 1%;
+      width: 86%;
+      height: 34%;
+      border-radius: 100% 100% 12% 12%;
+      background: radial-gradient(circle at 36% 38%, rgba(255,255,255,.35), transparent 28%), linear-gradient(120deg, rgba(31,38,49,.95), rgba(89,103,115,.9));
+      opacity: .72;
+      transform: rotate(-5deg);
+    }
+
+    .hud {
+      position: absolute;
+      inset: 18px 18px auto 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .title-chip, .stats {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 42px;
+      padding: 8px 12px;
+      border: 1px solid rgba(255, 236, 202, .22);
+      border-radius: var(--radius);
+      background: rgba(18, 16, 15, .5);
+      box-shadow: 0 10px 28px rgba(0,0,0,.22);
+      backdrop-filter: blur(14px);
+      font: 700 12px/1 ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+
+    .stat {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: #ffeac1;
+    }
+
+    .dialogue {
+      position: absolute;
+      left: 50%;
+      bottom: 22px;
+      z-index: 6;
+      width: min(1040px, calc(100vw - 32px));
+      min-height: 154px;
+      transform: translateX(-50%);
+      border: 1px solid rgba(255, 236, 202, .33);
+      border-radius: var(--radius);
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.08), transparent),
+        rgba(21, 18, 17, .78);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+      overflow: hidden;
+    }
+
+    .dialogue::before {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border: 1px solid rgba(255, 222, 166, .18);
+      border-radius: 8px;
+      pointer-events: none;
+    }
+
+    .nameplate {
+      position: absolute;
+      top: -1px;
+      left: 24px;
+      min-width: 180px;
+      padding: 9px 18px;
+      border: 1px solid rgba(255, 228, 182, .34);
+      border-top: 0;
+      border-radius: 0 0 8px 8px;
+      background: rgba(17, 13, 13, .86);
+      color: #f0c678;
+      font: 800 13px/1 ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .text {
+      margin: 0;
+      padding: 48px 34px 42px;
+      max-width: 920px;
+      font-size: clamp(20px, 2.2vw, 28px);
+      line-height: 1.35;
+      text-shadow: 0 2px 8px rgba(0,0,0,.55);
+    }
+
+    .next {
+      position: absolute;
+      right: 24px;
+      bottom: 17px;
+      color: #f2d28c;
+      font: 700 12px/1 ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      animation: pulse 1.15s ease-in-out infinite;
+    }
+
+    @keyframes pulse { 50% { opacity: .38; } }
+
+    .choices {
+      position: absolute;
+      right: 24px;
+      top: 92px;
+      z-index: 7;
+      display: none;
+      width: min(420px, calc(100vw - 48px));
+      gap: 10px;
+    }
+
+    .choices.show {
+      display: grid;
+    }
+
+    .choice {
+      cursor: pointer;
+      min-height: 58px;
+      padding: 12px 15px;
+      border: 1px solid rgba(54, 39, 30, .34);
+      border-radius: var(--radius);
+      color: #2b211b;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,.12)),
+        var(--paper);
+      box-shadow: 0 12px 30px rgba(0,0,0,.24);
+      text-align: left;
+      font-size: 16px;
+      line-height: 1.25;
+    }
+
+    .choice:hover, .choice:focus-visible {
+      outline: 2px solid rgba(247, 211, 134, .9);
+      transform: translateY(-1px);
+    }
+
+    .choice.silence {
+      border-style: dashed;
+      background: linear-gradient(180deg, #fff8e8, #e7dcc9);
+      font-style: italic;
+    }
+
+    .menu {
+      position: absolute;
+      left: 18px;
+      bottom: 192px;
+      z-index: 8;
+      display: flex;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      width: 46px;
+      height: 46px;
+      border: 1px solid rgba(255, 236, 202, .28);
+      border-radius: var(--radius);
+      color: #f7d892;
+      background: rgba(20, 17, 16, .65);
+      box-shadow: 0 10px 25px rgba(0,0,0,.22);
+      backdrop-filter: blur(12px);
+      font: 800 18px/1 ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(4, 5, 6, .58);
+      backdrop-filter: blur(10px);
+    }
+
+    .overlay.show { display: flex; }
+
+    .window {
+      width: min(980px, 96vw);
+      max-height: min(760px, 88vh);
+      overflow: auto;
+      border: 1px solid rgba(74, 54, 38, .32);
+      border-radius: var(--radius);
+      color: var(--ink);
+      background: var(--paper2);
+      box-shadow: var(--shadow);
+    }
+
+    .window-head {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 246, 231, .94);
+    }
+
+    .window h2 {
+      margin: 0;
+      font-size: 28px;
+      line-height: 1;
+    }
+
+    .close {
+      cursor: pointer;
+      width: 34px;
+      height: 34px;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      color: var(--ink);
+      background: transparent;
+      font: 800 18px/1 ui-sans-serif, system-ui, sans-serif;
+    }
+
+    .album {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      padding: 20px;
+      background:
+        linear-gradient(90deg, transparent 0 calc(50% - 1px), rgba(64,45,30,.18) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)),
+        #efe4d0;
+    }
+
+    .polaroid {
+      min-height: 220px;
+      padding: 10px 10px 18px;
+      color: var(--ink);
+      background: #fffaf1;
+      box-shadow: 0 14px 26px rgba(60, 36, 20, .18);
+      transform: rotate(var(--r));
+    }
+
+    .photo {
+      height: 138px;
+      border: 1px solid rgba(41, 31, 25, .12);
+      background: var(--p);
+      background-size: cover;
+    }
+
+    .polaroid h3 {
+      margin: 12px 0 4px;
+      font: 800 15px/1.1 ui-sans-serif, system-ui, sans-serif;
+    }
+
+    .polaroid p {
+      margin: 0;
+      color: #65564c;
+      font-size: 14px;
+      line-height: 1.35;
+    }
+
+    .ending-grid,
+    .reward-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      padding: 20px;
+    }
+
+    .ending-card,
+    .reward-card {
+      min-height: 150px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      color: var(--ink);
+      background: #fffaf1;
+      box-shadow: 0 12px 24px rgba(60, 36, 20, .12);
+    }
+
+    .ending-card.locked {
+      color: #6d645f;
+      background: linear-gradient(135deg, #302f31, #161719);
+    }
+
+    .ending-card h3,
+    .reward-card h3 {
+      margin: 0 0 8px;
+      font: 800 16px/1.15 ui-sans-serif, system-ui, sans-serif;
+    }
+
+    .ending-card p,
+    .reward-card p {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.38;
+    }
+
+    .reward-card {
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .reward-card:hover,
+    .reward-card:focus-visible {
+      outline: 2px solid rgba(202, 151, 72, .8);
+    }
+
+    .start {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      display: grid;
+      align-items: end;
+      padding: 32px;
+      background:
+        linear-gradient(180deg, rgba(8,11,15,.15), rgba(8,11,15,.8)),
+        radial-gradient(circle at 62% 21%, rgba(255, 237, 192, .52), transparent 18%),
+        linear-gradient(110deg, rgba(35, 46, 55, .95), rgba(117, 91, 96, .78) 48%, rgba(16, 20, 26, .96)),
+        repeating-linear-gradient(115deg, transparent 0 34px, rgba(255,255,255,.12) 35px 37px);
+    }
+
+    .start.hidden { display: none; }
+
+    .start-inner {
+      width: min(930px, 100%);
+      margin: 0 auto 5vh;
+    }
+
+    .kicker {
+      margin: 0 0 10px;
+      color: #f4cd7e;
+      font: 800 13px/1 ui-sans-serif, system-ui, sans-serif;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      max-width: 860px;
+      font-size: clamp(48px, 8vw, 112px);
+      line-height: .9;
+      letter-spacing: 0;
+      text-shadow: 0 20px 55px rgba(0,0,0,.5);
+    }
+
+    .start-copy {
+      max-width: 650px;
+      margin: 18px 0 28px;
+      color: #fff0d4;
+      font-size: clamp(18px, 2vw, 24px);
+      line-height: 1.4;
+    }
+
+    .start-btn {
+      cursor: pointer;
+      min-height: 48px;
+      padding: 0 22px;
+      border: 1px solid rgba(255, 232, 186, .42);
+      border-radius: var(--radius);
+      color: #241c16;
+      background: #f0c86e;
+      box-shadow: 0 18px 38px rgba(0,0,0,.32);
+      font: 800 14px/1 ui-sans-serif, system-ui, sans-serif;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+    }
+
+    .start-modes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .start-btn.secondary {
+      color: #fff5df;
+      background: rgba(18, 15, 14, .42);
+      backdrop-filter: blur(10px);
+    }
+
+    .toast {
+      position: absolute;
+      left: 50%;
+      top: 76px;
+      z-index: 12;
+      transform: translate(-50%, -18px);
+      opacity: 0;
+      padding: 10px 14px;
+      border: 1px solid rgba(255, 236, 202, .28);
+      border-radius: 999px;
+      color: #ffe6af;
+      background: rgba(18, 15, 14, .72);
+      box-shadow: 0 16px 34px rgba(0,0,0,.22);
+      backdrop-filter: blur(14px);
+      font: 800 12px/1 ui-sans-serif, system-ui, sans-serif;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      transition: opacity .25s ease, transform .25s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .cg-preview {
+      position: absolute;
+      left: 18px;
+      top: 78px;
+      z-index: 4;
+      width: 230px;
+      padding: 10px;
+      border: 1px solid rgba(255, 236, 202, .24);
+      border-radius: var(--radius);
+      background: rgba(16, 14, 15, .5);
+      box-shadow: 0 18px 42px rgba(0,0,0,.28);
+      backdrop-filter: blur(12px);
+      transition: opacity .3s ease, transform .3s ease;
+    }
+
+    .cg-preview.hidden {
+      opacity: 0;
+      transform: translateY(-8px);
+      pointer-events: none;
+    }
+
+    .cg-image {
+      height: 128px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 236, 202, .18);
+      background: var(--cg-art);
+      background-size: cover;
+      background-position: center;
+      box-shadow: inset 0 0 45px rgba(0,0,0,.2);
+    }
+
+    .cg-title {
+      margin: 9px 0 2px;
+      color: #f4d78f;
+      font: 800 12px/1.2 ui-sans-serif, system-ui, sans-serif;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .cg-caption {
+      margin: 0;
+      color: rgba(255, 246, 226, .76);
+      font-size: 13px;
+      line-height: 1.3;
+    }
+
+    @media (max-width: 780px) {
+      .game { min-height: 640px; }
+      .hud { align-items: flex-start; }
+      .stats { flex-wrap: wrap; justify-content: flex-end; }
+      .cg { bottom: 142px; height: 48vh; }
+      .character-art { width: 52%; }
+      .character-art.kabir { left: -4%; }
+      .character-art.aarohi { right: -8%; }
+      .choices { left: 16px; right: 16px; top: 86px; width: auto; }
+      .dialogue { min-height: 190px; }
+      .text { padding: 48px 24px 48px; font-size: 20px; }
+      .menu { bottom: 226px; }
+      .album { grid-template-columns: 1fr; }
+      .ending-grid, .reward-grid { grid-template-columns: 1fr; }
+      .cg-preview { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="game rain-on" id="game">
+    <div class="scene bookstore" id="scene"></div>
+    <div class="light-leaks"></div>
+    <div class="paper-flecks"></div>
+    <div class="scrapbook-strip"></div>
+    <div class="rain-layer"></div>
+
+    <div class="cg" aria-hidden="true">
+      <div class="umbrella" id="umbrella"></div>
+      <div class="character-art kabir">
+        <div class="hair"></div><div class="head"></div><div class="bang one"></div><div class="bang two"></div><div class="bang three"></div>
+        <div class="eye left"></div><div class="eye right"></div><div class="mouth"></div><div class="body"></div>
+      </div>
+      <div class="character-art aarohi">
+        <div class="hair"></div><div class="head"></div><div class="bang one"></div><div class="bang two"></div><div class="bang three"></div>
+        <div class="eye left"></div><div class="eye right"></div><div class="mouth"></div><div class="body"></div><div class="prop book"></div>
+      </div>
+    </div>
+
+    <aside class="cg-preview hidden" id="cgPreview" aria-label="Current CG preview">
+      <div class="cg-image" id="cgImage"></div>
+      <h2 class="cg-title" id="cgTitle">Scene CG</h2>
+      <p class="cg-caption" id="cgCaption"></p>
+    </aside>
+
+    <div class="hud">
+      <div class="title-chip" id="chapterChip">Letters Between Monsoons</div>
+      <div class="stats" aria-label="Relationship stats">
+        <span class="stat">Warmth <b id="warmth">0</b></span>
+        <span class="stat">Trust <b id="trust">0</b></span>
+        <span class="stat">Listening <b id="listening">0</b></span>
+      </div>
+    </div>
+
+    <div class="toast" id="toast">Memory unlocked</div>
+
+    <section class="choices" id="choices" aria-label="Choices"></section>
+
+    <div class="menu">
+      <button class="icon-btn" id="journalBtn" title="Open memory album">□</button>
+      <button class="icon-btn" id="letterBtn" title="Open letters">✎</button>
+      <button class="icon-btn" id="endingsBtn" title="Open endings">☆</button>
+      <button class="icon-btn" id="restartBtn" title="Restart">↺</button>
+    </div>
+
+    <section class="dialogue" id="dialogue" aria-live="polite">
+      <div class="nameplate" id="speaker">Ethan</div>
+      <p class="text" id="text"></p>
+      <div class="next" id="next">click / space</div>
+    </section>
+
+    <section class="start" id="start">
+      <div class="start-inner">
+        <p class="kicker">A prewritten dual-POV visual novel prototype</p>
+        <h1>Letters Between Monsoons</h1>
+        <p class="start-copy">A gentle campus romance about rain, study pressure, anonymous letters, and the rare person who notices what achievement hides. Choose whose heart you want to carry first.</p>
+        <div class="start-modes">
+          <button class="start-btn" data-mode="both">Play dual POV</button>
+          <button class="start-btn secondary" data-mode="Ethan">Play as Ethan</button>
+          <button class="start-btn secondary" data-mode="Saturn">Play as Saturn</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="overlay" id="journal">
+      <div class="window">
+        <div class="window-head">
+          <h2>Memory Album</h2>
+          <button class="close" data-close="journal">×</button>
+        </div>
+        <div class="album" id="album"></div>
+      </div>
+    </section>
+
+    <section class="overlay" id="letters">
+      <div class="window">
+        <div class="window-head">
+          <h2>Letters</h2>
+          <button class="close" data-close="letters">×</button>
+        </div>
+        <div style="padding: 22px; color: #231b16; font-size: 19px; line-height: 1.55;">
+          <p><strong>Letter 01, unsigned:</strong> I do not know your name. I know only that you write like someone whispering in a room full of applause.</p>
+          <p><strong>Letter 02, unsigned:</strong> What do you do when everyone calls you bright and all you feel is burnt?</p>
+          <p><strong>Ethan, after the library:</strong> I saw a girl leave her nuggets untouched because the work was asking for more than she had. I wanted to move the world two inches away from her.</p>
+          <p><strong>Saturn, after coffee:</strong> It was placed where I could ignore it if I needed to. I think that is why I did not ignore it.</p>
+          <p><strong>Saturn, after the stairwell:</strong> Silence without punishment. Silence without disappointment. Silence that did not ask me to recover quickly so he could feel useful.</p>
+          <p><strong>Her blue-ink list:</strong> The notes. The coffee. The nuggets. The way you waited until my anger had a place to stand.</p>
+          <p><strong>Final motif:</strong> This time, I want to write in my own name.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="overlay" id="endings">
+      <div class="window">
+        <div class="window-head">
+          <h2>Endings</h2>
+          <button class="close" data-close="endings">×</button>
+        </div>
+        <div class="ending-grid" id="endingGrid"></div>
+      </div>
+    </section>
+
+    <section class="overlay" id="bonus">
+      <div class="window">
+        <div class="window-head">
+          <h2>Bonus Scene</h2>
+          <button class="close" data-close="bonus">×</button>
+        </div>
+        <div style="padding: 22px; color: #231b16; font-size: 19px; line-height: 1.55;">
+          <p><strong>All endings unlocked.</strong> The notebook opens to a page that was never there before.</p>
+          <p>Saturn and Ethan sit in the empty cafe after closing. Rain taps the window softly. This time, there is no crisis, no exam, no train. Just two people deciding what ordinary happiness should look like.</p>
+          <p>Choose one reward to keep in this browser:</p>
+        </div>
+        <div class="reward-grid" id="rewardGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const state = {
+      index: 0,
+      warmth: 0,
+      trust: 0,
+      listening: 0,
+      memories: [],
+      locked: false,
+      mode: "both",
+      endingId: null
+    };
+
+    const storageKey = "letters-between-monsoons-vn";
+    const persistent = loadPersistent();
+
+    const endings = {
+      rest: {
+        title: "She Finally Rests",
+        hint: "High Trust + high Listening.",
+        text: "Saturn boards the train with a scholarship, a gentler relationship with ambition, and the certainty that love can be a place to breathe. 'I do not need to be easy to love anymore.'"
+      },
+      home: {
+        title: "You Became Home to Each Other",
+        hint: "High Trust + high Warmth.",
+        text: "Two desks, two cities, one call left open while both study quietly. 'Stay on the call. I like knowing the silence has you in it.'"
+      },
+      timing: {
+        title: "Right Person, Wrong Timing",
+        hint: "Warmth is high, but Saturn still needs distance.",
+        text: "She leaves to learn who she is without being a daughter, topper, or beloved. 'If I come back, I want it to be as myself.'"
+      },
+      margins: {
+        title: "Some People Remain in Margins",
+        hint: "A route where too many details were missed.",
+        text: "The notebook returns with one blank page. 'You noticed many things. You missed me.'"
+      }
+    };
+
+    const rewards = {
+      letter: ["Unlocked Letter", "A final handwritten page from Saturn: not a confession, not a goodbye, but an ordinary promise to keep writing."],
+      cg: ["Secret Rain CG", "A quiet cafe image: coffee steam, two notebooks, and Saturn asleep with her hand still around Ethan's sleeve."],
+      epilogue: ["One More February", "A soft future scene at Platform 4, where Ethan arrives twenty minutes early and Saturn pretends not to be relieved."]
+    };
+
+    const cgArt = {
+      notebook: "radial-gradient(circle at 50% 38%, rgba(255,246,221,.9), transparent 28%), linear-gradient(135deg,#1a1718,#6e4c33 50%,#110f12)",
+      firstRain: "radial-gradient(circle at 62% 28%, rgba(214,232,239,.65), transparent 18%), repeating-linear-gradient(110deg, transparent 0 20px, rgba(255,255,255,.25) 21px 23px), linear-gradient(135deg,#22313a,#10141a)",
+      library: "radial-gradient(circle at 54% 20%, rgba(255,234,186,.58), transparent 18%), repeating-linear-gradient(90deg,#2a211b 0 36px,#8a6139 37px 39px), linear-gradient(#384850,#15171c)",
+      notes: "linear-gradient(135deg,#fff4d9,#d5b176), repeating-linear-gradient(0deg,transparent 0 18px,rgba(42,55,85,.22) 18px 19px)",
+      coffee: "radial-gradient(circle at 52% 40%, #5b3322 0 18%, transparent 19%), radial-gradient(circle at 62% 33%, rgba(255,255,255,.38), transparent 9%), linear-gradient(135deg,#2c3d45,#b8794d)",
+      chai: "radial-gradient(circle at 58% 48%, #7a4325 0 18%, transparent 19%), linear-gradient(135deg,#f1d7ad,#8b5631)",
+      card: "linear-gradient(120deg,#f6ecd8,#bdc9c2), linear-gradient(45deg,transparent 0 46%,rgba(115,70,78,.25) 47% 53%,transparent 54%)",
+      nuggets: "radial-gradient(circle at 39% 48%,#d9a246 0 13%,transparent 14%), radial-gradient(circle at 56% 42%,#e1b35b 0 14%,transparent 15%), radial-gradient(circle at 63% 58%,#c98234 0 12%,transparent 13%), linear-gradient(135deg,#2c2d31,#6a563f)",
+      rainrun: "radial-gradient(circle at 42% 34%,rgba(235,255,255,.62),transparent 18%), repeating-linear-gradient(110deg,transparent 0 18px,rgba(255,255,255,.28) 19px 21px), linear-gradient(135deg,#4d7880,#17222b)",
+      reveal: "radial-gradient(circle at 50% 40%,rgba(255,236,200,.7),transparent 24%), linear-gradient(135deg,#6e4439,#17141a)",
+      list: "linear-gradient(135deg,#fff7e9,#d8c19b), repeating-linear-gradient(0deg,transparent 0 22px,rgba(55,82,120,.22) 23px 24px)",
+      train: "radial-gradient(circle at 70% 30%,rgba(255,218,146,.7),transparent 16%), repeating-linear-gradient(90deg,rgba(250,230,180,.18) 0 88px,rgba(14,16,20,.4) 89px 96px), linear-gradient(135deg,#58626b,#101319)"
+    };
+
+    const memoryArt = {
+      receipt: cgArt.notebook,
+      greenInk: "linear-gradient(135deg,#fff7e8,#d6c296), repeating-linear-gradient(0deg,transparent 0 18px,rgba(39,109,70,.22) 19px 20px)",
+      notes: cgArt.notes,
+      coffee: cgArt.coffee,
+      chai: cgArt.chai,
+      card: cgArt.card,
+      nuggets: cgArt.nuggets,
+      playlist: "radial-gradient(circle at 50% 42%, #d89fb0 0 18%, transparent 19%), linear-gradient(135deg, #222835, #6e8692)",
+      rainrun: cgArt.rainrun,
+      reveal: cgArt.reveal,
+      list: cgArt.list,
+      train: cgArt.train
+    };
+
+    const memories = {
+      receipt: ["Green Notebook", "The first secret: neat equations, crossed-out feelings, and one sentence too honest for daylight."],
+      greenInk: ["Green Ink Reply", "Ethan's first answer, written small enough to look accidental."],
+      notes: ["Translated Notes", "A theorem explained in the margins without making Saturn feel watched."],
+      coffee: ["Coffee Sleeve", "Not chai. Not a speech. The exact coffee she mentioned once, quietly."],
+      chai: ["Chai Receipt · 2:17 AM", "The night their anonymous selves finally had hands, voices, and two paper cups."],
+      card: ["Seminar Cue Card", "Three bullet points, one bent corner, and panic nobody clapped for."],
+      nuggets: ["Nuggets Box", "A tiny warm box in a silent library that meant she had accepted being cared for."],
+      playlist: ["Finals Playlist", "Soft rain, piano, and one ghazal she mentioned as if it did not matter."],
+      rainrun: ["Rain-Soaked Courtyard", "After the exam, she laughed like pressure leaving the body."],
+      reveal: ["Cafe Reveal", "The moment the letter-writer and the library boy became the same person."],
+      list: ["Her Blue-Ink List", "All the times she felt loved without being interrupted by love."],
+      train: ["Platform 4 Ticket", "A goodbye that believed in return instead of tragedy."]
+    };
+
+    const script = [
+      { scene: "notebook", rain: true, speaker: "Ethan", cg: ["notebook", "The Green Notebook", "A forgotten notebook waits under warm cafe light."], text: "The bookstore cafe is closing when Ethan finds the notebook under table seven: green cover, damp corners, handwriting so controlled it almost hides the hurt." },
+      { scene: "notebook", rain: true, speaker: "Saturn", text: "On the first page: Mom called again. She asked if I was eating properly and if I was still first. Same breath. Same weight." },
+      { scene: "bookstore", rain: true, speaker: "Ethan", text: "A later line is circled three times: I am tired of being everyone's proof that effort is enough." },
+      { speaker: "Choice", playAs: "Ethan", text: "The notebook is open in front of me. What do I write?", choices: [
+        { label: "Effort should not have to look effortless.", stats: { warmth: 1, listening: 1 }, memory: "greenInk" },
+        { label: "Your notebook is safe at the cafe counter.", stats: { trust: 1 }, memory: "receipt" },
+        { label: "Nothing. Close it. Return it untouched.", stats: { trust: 1 } }
+      ]},
+      { scene: "bookstore", rain: true, speaker: "Saturn", cg: ["firstRain", "First Rain Reply", "The first answer arrives with the smell of wet paper."], text: "Saturn returns in a panic, finds the note, and feels two things at once: exposed, then understood. She hates the second feeling more." },
+      { scene: "dorm", rain: true, speaker: "Saturn", text: "In her dorm room, she writes back with the lights off. Who are you, and why did you understand the sentence I was trying to erase?" },
+      { speaker: "Choice", playAs: "Saturn", text: "The anonymous note is still open on my desk. What do I do?", choices: [
+        { label: "Write one honest line, then cross out the part that scares me most.", stats: { trust: 1, listening: 1 }, memory: "greenInk" },
+        { label: "Hide it under my pillow like evidence I am not as composed as everyone thinks.", stats: { trust: 1 } },
+        { label: "Reread it until morning and admit nothing, not even to myself.", stats: { listening: 1 } }
+      ]},
+      { scene: "library", rain: false, speaker: "Ethan", cg: ["library", "Library Recognition", "Two tables apart, both pretending not to notice."], text: "Two days later, Ethan sees her in the library: Saturn, department topper, three textbooks open, one warm box of nuggets forgotten beside her elbow." },
+      { scene: "library", rain: false, speaker: "Saturn", text: "There is a boy two tables away pretending to read poetry. Saturn knows he is pretending because he has been on the same page for forty minutes." },
+      { speaker: "Choice", playAs: "Ethan", text: "Saturn misses a diagram while steadying her breathing. What do I do?", choices: [
+        { label: "Slide his notes slightly toward her without looking at her.", stats: { trust: 1, listening: 1 }, memory: "notes" },
+        { label: "Whisper: You missed this part.", stats: { warmth: 1 } },
+        { label: "Ask loudly if she is okay.", stats: { trust: -1 } }
+      ]},
+      { scene: "classroom", rain: false, speaker: "Saturn", text: "He does not stare at the crack in her composure. He simply makes space beside it. She writes that down later because she does not know what else to do with gratitude." },
+      { scene: "dorm", rain: true, speaker: "Saturn", text: "Pressure gathers in ordinary ways: rank lists, family calls, relatives asking future questions, professors saying brilliant as if brilliant means invincible." },
+      { speaker: "Choice", playAs: "Saturn", text: "Mom calls after results practice. What do I let myself admit in the next letter?", choices: [
+        { label: "That I can love my family and still feel tired of being their proof.", stats: { trust: 1, listening: 1 } },
+        { label: "That I want coffee, quiet, and one hour where no one asks what comes next.", stats: { listening: 2 } },
+        { label: "Only write something pretty about rain. Safer. Less true.", stats: { warmth: -1 } }
+      ]},
+      { scene: "dorm", rain: true, speaker: "Ethan", text: "Her next letter mentions coffee in a subordinate clause. Ethan reads it three times. Important things often hide in subordinate clauses." },
+      { speaker: "Choice", playAs: "Ethan", text: "Pre-finals week. Saturn is at the library past midnight. What do I leave near her table?", choices: [
+        { label: "Coffee, exactly at the edge of her vision.", stats: { trust: 1, listening: 2 }, memory: "coffee" },
+        { label: "A strong coffee and a note saying you got this.", stats: { warmth: 1 } },
+        { label: "A long paragraph about burnout.", stats: { trust: -1 } }
+      ]},
+      { scene: "library", rain: false, speaker: "Saturn", cg: ["coffee", "Coffee at the Edge", "A cup placed where it asks for nothing."], text: "It is not intrusive. It does not demand acknowledgment. It is just there, the way people who understand you tend to be: present without asking to be rewarded." },
+      { scene: "library", rain: false, speaker: "Ethan", text: "From across the library, Ethan watches her pick up the cup with both hands. He keeps that detail carefully, like a pressed flower." },
+      { scene: "canteen", rain: true, speaker: "Ethan", text: "At 2:17 AM, the chai stall is almost closed. The vendor pours one last cup with the tired mercy of a man who has seen too many students become ghosts during finals." },
+      { scene: "canteen", rain: true, speaker: "Saturn", text: "Saturn stands at the edge of the lamplight. Her hair is almost perfect except for one escaped strand she no longer has the energy to fix." },
+      { speaker: "Choice", playAs: "both", text: "The letter-writer and the library boy are standing face to face. What happens?", choices: [
+        { label: "Say: I wanted to meet you before I knew it was you.", stats: { warmth: 1, trust: 1 }, memory: "chai" },
+        { label: "Make a joke about dramatic reveals.", stats: { warmth: 1 } },
+        { label: "Say nothing. Let the night settle around the truth.", stats: { trust: 2, listening: 1 }, memory: "chai", silence: true }
+      ]},
+      { scene: "canteen", rain: true, speaker: "Saturn", cg: ["chai", "Chai at 2:17 AM", "Two cups. One truth. No audience."], text: "The silence after this is the kind that does not need filling. They drink their chai. The night holds them both." },
+      { scene: "stairwell", rain: true, speaker: "Saturn", text: "Presentation day. Five minutes before the seminar, Saturn hides in the stairwell, cue cards bent between both hands." },
+      { speaker: "Choice", playAs: "Ethan", text: "Everyone is waiting for the topper to be flawless. What do I do?", choices: [
+        { label: "You are the smartest person in the department.", stats: { warmth: -1 } },
+        { label: "You do not have to be perfect. You just have to begin.", stats: { warmth: 1 } },
+        { label: "Sit one step below her and breathe slowly.", stats: { trust: 2, listening: 1 }, memory: "card", silence: true }
+      ]},
+      { scene: "stairwell", rain: true, speaker: "Saturn", cg: ["card", "Stairwell Breathing", "The best help is not always a sentence."], text: "It solves nothing. It changes no slide, edits no tremor, fixes no fear. But for one minute, nobody owns her." },
+      { scene: "dorm", rain: false, speaker: "Saturn", text: "That night, Mom says the family is proud. Proud sounds beautiful until it becomes a room with no exits." },
+      { scene: "dorm", rain: false, speaker: "Saturn", text: "Saturn sits on the edge of her bed and cries quietly, with the discipline of someone who has practiced not being heard." },
+      { speaker: "Choice", playAs: "Saturn", text: "The text box from Ethan is open. What do I send?", choices: [
+        { label: "Not fine. Please don't ask me to turn it into words yet.", stats: { trust: 2 }, silence: true },
+        { label: "I'm fine. If I type it fast enough, maybe it becomes true.", stats: { warmth: -1 } },
+        { label: "Can you stay on call while I say nothing at all?", stats: { warmth: 1, trust: 1 } }
+      ]},
+      { scene: "library", rain: false, speaker: "Ethan", text: "The night before the Analysis final, Ethan notices the signs: black pen, lifted shoulders, forgotten food, the particular stillness of someone spending energy she does not have." },
+      { speaker: "Choice", playAs: "Ethan", text: "She is close to breaking. What do I do?", choices: [
+        { label: "Place nuggets near her notes and leave.", stats: { listening: 1, trust: 1 }, memory: "nuggets" },
+        { label: "Tell her she has to take care of herself.", stats: { trust: -1 } },
+        { label: "Offer to sit nearby and say nothing.", stats: { trust: 2 }, silence: true }
+      ]},
+      { scene: "library", rain: false, speaker: "Saturn", cg: ["nuggets", "The Nuggets Box", "A tiny warm box in an aquarium-lit library."], text: "Twenty minutes later, the nuggets box opens with a tiny cardboard hush in the silent library. Ethan looks down at his book and smiles like he has been trusted with something enormous." },
+      { scene: "library", rain: false, speaker: "Ethan", text: "Before finals, he makes a playlist: rain ambience, soft piano, and the old ghazal she mentioned as if passing details do not count as doors." },
+      { speaker: "Choice", playAs: "Ethan", text: "What title do I give the playlist?", choices: [
+        { label: "For the nights I almost quit.", stats: { warmth: 1, listening: 1 }, memory: "playlist" },
+        { label: "Topper Mode.", stats: { trust: -1 } },
+        { label: "Study mix for Saturn.", stats: { warmth: 1 } }
+      ]},
+      { scene: "festival", rain: false, speaker: "Saturn", cg: ["playlist", "Campus Fest Lights", "For three minutes, nobody asks about marks."], text: "At campus fest, the power cuts out. Phone flashlights bloom across the courtyard. Someone plays an old song. Saturn dances badly enough to laugh at herself." },
+      { speaker: "Choice", playAs: "Saturn", text: "Ethan offers his hand under the campus lights. What do I do?", choices: [
+        { label: "Take it before the careful version of me can object.", stats: { warmth: 2 } },
+        { label: "Say no, but stay close enough that he knows it isn't rejection.", stats: { trust: 1 } },
+        { label: "Laugh and tell him to look away until I remember how to be ordinary.", stats: { warmth: 1, listening: 1 } }
+      ]},
+      { scene: "courtyard", rain: true, speaker: "Ethan", text: "The final exam ends and the sky opens exactly on pens down. Saturn looks at the rain like it has personally challenged her." },
+      { scene: "courtyard", rain: true, speaker: "Saturn", text: "For the first time in six weeks, her mind is not running three processes at once. She walks off the steps and into the rain." },
+      { speaker: "Choice", playAs: "both", text: "Rain opens over the courtyard. What happens?", choices: [
+        { label: "Run after her, laughing, no umbrella.", stats: { warmth: 2 }, memory: "rainrun" },
+        { label: "Call after her to be careful.", stats: { warmth: 1 } },
+        { label: "Stand there and watch her be free.", stats: { trust: 1, listening: 1 }, memory: "rainrun", silence: true }
+      ]},
+      { scene: "courtyard", rain: true, speaker: "Saturn", cg: ["rainrun", "Running Through Rain", "Pressure leaves the body as laughter."], text: "In the middle of the courtyard, she laughs. Not a composed laugh. A real one, startled out of her by cold rain and sudden freedom." },
+      { scene: "bookstore", rain: true, speaker: "Saturn", text: "The reveal, the real one, happens later at the cafe. His green ink. Her red notebook. All those months of safety suddenly acquire a face." },
+      { speaker: "Choice", playAs: "Saturn", text: "I ask if all his kindness was research for the letters. What do I do with the answer?", choices: [
+        { label: "Let myself stay angry without apologizing for it.", stats: { trust: 1, listening: 1 }, memory: "reveal" },
+        { label: "Forgive too quickly because conflict feels like failing.", stats: { trust: -1 } },
+        { label: "Ask for time, not distance. I want room, not disappearance.", stats: { trust: 2 }, memory: "reveal" }
+      ]},
+      { speaker: "Choice", playAs: "Ethan", text: "Now I have to answer without making her comfort me. What do I say?", choices: [
+        { label: "No. You have to believe me.", stats: { trust: -1 } },
+        { label: "I am sorry. I should have told you sooner. You do not have to forgive me tonight.", stats: { trust: 2 }, memory: "reveal" },
+        { label: "Let her be angry before trying to explain.", stats: { trust: 2, listening: 1 }, memory: "reveal", silence: true }
+      ]},
+      { scene: "bookstore", rain: true, speaker: "Ethan", cg: ["reveal", "The Cafe Reveal", "Honesty arrives late, but without excuses."], text: "He does not ask her to comfort him for hurting her. It is the first apology he has ever given that does not try to end the other person's feeling." },
+      { scene: "results", rain: false, speaker: "Saturn", text: "Results day. She is first again. This time, it feels less like a verdict and more like a fact. A difficult fact, but not a cage." },
+      { scene: "rain", rain: true, speaker: "Saturn", text: "After the last lecture, she gives Ethan a blue-ink list titled: Things you remembered that I did not know I wanted remembered." },
+      { scene: "rain", rain: true, speaker: "Ethan", cg: ["list", "Her Blue-Ink List", "Twenty-three lines of being seen."], text: "Translated notes. Coffee. Nuggets. The silence in the stairwell. The rain. He reads the list once and cannot speak." },
+      { scene: "platform", rain: true, speaker: "Saturn", text: "One year later, Platform 4 is loud with luggage, announcements, and the particular human activity of pretending departure is ordinary." },
+      { scene: "platform", rain: true, speaker: "Ethan", cg: ["train", "Platform 4", "A goodbye that believes in return."], text: "Her train leaves in twelve minutes. In her bag: a playlist, a customized bookmark, a packet of childhood candy, and every letter they decided not to stop writing." },
+      { speaker: "Choice", playAs: "both", text: "The train is announced. What do they leave each other with?", choices: [
+        { label: "Come back soon.", stats: { warmth: 1 } },
+        { label: "I will be here twenty minutes early in February.", stats: { trust: 1, listening: 1 }, memory: "train" },
+        { label: "Say nothing. Tap the notebook once, where the first letter is tucked.", stats: { trust: 2, listening: 1 }, memory: "train", silence: true }
+      ]},
+      { scene: "platform", rain: true, speaker: "Saturn", text: "She smiles the rain-courtyard smile. Uncalculated. Entirely real. The train pulls away, and the story does not treat distance as an ending." },
+      { scene: "platform", rain: true, speaker: "Ending", text: "" }
+    ];
+
+    const els = {
+      game: document.getElementById("game"),
+      scene: document.getElementById("scene"),
+      speaker: document.getElementById("speaker"),
+      text: document.getElementById("text"),
+      choices: document.getElementById("choices"),
+      warmth: document.getElementById("warmth"),
+      trust: document.getElementById("trust"),
+      listening: document.getElementById("listening"),
+      toast: document.getElementById("toast"),
+      start: document.getElementById("start"),
+      chapterChip: document.getElementById("chapterChip"),
+      album: document.getElementById("album"),
+      endingGrid: document.getElementById("endingGrid"),
+      rewardGrid: document.getElementById("rewardGrid"),
+      cgPreview: document.getElementById("cgPreview"),
+      cgImage: document.getElementById("cgImage"),
+      cgTitle: document.getElementById("cgTitle"),
+      cgCaption: document.getElementById("cgCaption")
+    };
+
+    function startGame(mode = "both") {
+      state.mode = mode;
+      els.start.classList.add("hidden");
+      showToast(mode === "both" ? "Dual POV route selected" : mode + " route selected");
+      render();
+    }
+
+    function render() {
+      const beat = script[state.index];
+      if (!beat) return;
+      if (shouldAutoAdvance(beat)) {
+        const auto = bestAutoChoice(beat.choices);
+        applyStats(auto.stats || {});
+        if (auto.memory) unlockMemory(auto.memory);
+        state.index++;
+        render();
+        return;
+      }
+      state.locked = Boolean(beat.choices);
+      els.scene.className = "scene " + (beat.scene || currentScene());
+      els.game.classList.toggle("rain-on", beat.rain !== false);
+      els.speaker.textContent = beat.speaker === "Choice" && beat.playAs ? (beat.playAs === "both" ? "Dual POV" : beat.playAs) : beat.speaker;
+      els.text.textContent = beat.speaker === "Ending" ? endingText() : beat.text;
+      const modeLabel = state.mode === "both" ? "Dual POV" : state.mode + " route";
+      els.chapterChip.textContent = modeLabel + " · Scene " + String(state.index + 1).padStart(2, "0") + " / " + String(script.length).padStart(2, "0");
+      renderCG(beat.cg);
+      els.choices.innerHTML = "";
+      els.choices.classList.toggle("show", Boolean(beat.choices));
+      if (beat.effect) beat.effect();
+      if (beat.choices) {
+        beat.choices.forEach(choice => {
+          const btn = document.createElement("button");
+          btn.className = "choice" + (choice.silence ? " silence" : "");
+          btn.textContent = choice.label;
+          btn.addEventListener("click", () => choose(choice));
+          els.choices.appendChild(btn);
+        });
+      }
+      updateStats();
+    }
+
+    function shouldAutoAdvance(beat) {
+      return state.mode !== "both" && beat.choices && beat.playAs && beat.playAs !== state.mode && beat.playAs !== "both";
+    }
+
+    function bestAutoChoice(choices) {
+      return choices.find(choice => choice.silence) || choices.find(choice => choice.memory) || choices[0];
+    }
+
+    function currentScene() {
+      for (let i = state.index; i >= 0; i--) {
+        if (script[i].scene) return script[i].scene;
+      }
+      return "bookstore";
+    }
+
+    function choose(choice) {
+      applyStats(choice.stats || {});
+      if (choice.memory) unlockMemory(choice.memory);
+      state.index = choice.next ?? state.index + 1;
+      render();
+    }
+
+    function advance() {
+      if (els.start && !els.start.classList.contains("hidden")) return;
+      if (state.locked) return;
+      if (state.index < script.length - 1) {
+        state.index++;
+        render();
+      }
+    }
+
+    function applyStats(stats) {
+      state.warmth += stats.warmth || 0;
+      state.trust += stats.trust || 0;
+      state.listening += stats.listening || 0;
+    }
+
+    function updateStats() {
+      els.warmth.textContent = state.warmth;
+      els.trust.textContent = state.trust;
+      els.listening.textContent = state.listening;
+    }
+
+    function unlockMemory(id) {
+      if (state.memories.includes(id)) return;
+      state.memories.push(id);
+      showToast("Memory unlocked: " + memories[id][0]);
+      renderAlbum();
+    }
+
+    function showToast(message) {
+      els.toast.textContent = message;
+      els.toast.classList.add("show");
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => els.toast.classList.remove("show"), 1800);
+    }
+
+    function renderAlbum() {
+      els.album.innerHTML = "";
+      const ids = ["receipt", "greenInk", "notes", "coffee", "chai", "card", "nuggets", "playlist", "rainrun", "reveal", "list", "train"];
+      ids.forEach((id, idx) => {
+        const unlocked = state.memories.includes(id);
+        const card = document.createElement("article");
+        card.className = "polaroid";
+        card.style.setProperty("--r", (idx % 2 ? "1.4deg" : "-1.2deg"));
+        card.innerHTML = `
+          <div class="photo" style="--p:${unlocked ? memoryArt[id] : "linear-gradient(135deg,#313131,#151515)"}"></div>
+          <h3>${unlocked ? memories[id][0] : "Locked memory"}</h3>
+          <p>${unlocked ? memories[id][1] : "Keep listening. Small details become scenes later."}</p>
+        `;
+        els.album.appendChild(card);
+      });
+    }
+
+    function renderCG(cg) {
+      if (!cg) {
+        els.cgPreview.classList.add("hidden");
+        return;
+      }
+      const [id, title, caption] = cg;
+      els.cgImage.style.setProperty("--cg-art", cgArt[id] || memoryArt[id] || cgArt.notebook);
+      els.cgTitle.textContent = title;
+      els.cgCaption.textContent = caption;
+      els.cgPreview.classList.remove("hidden");
+    }
+
+    function resolveEndingId() {
+      if (state.trust >= 10 && state.listening >= 8) return "rest";
+      if (state.trust >= 8 && state.warmth >= 6) return "home";
+      if (state.warmth >= 5) return "timing";
+      return "margins";
+    }
+
+    function unlockEnding(id) {
+      state.endingId = id;
+      if (!persistent.endings.includes(id)) {
+        persistent.endings.push(id);
+        savePersistent();
+        showToast("New ending unlocked: " + endings[id].title);
+        renderEndingGrid();
+        if (allEndingsUnlocked()) {
+          setTimeout(openBonus, 900);
+        }
+        return true;
+      }
+      return false;
+    }
+
+    function endingText() {
+      const id = resolveEndingId();
+      const isNew = unlockEnding(id);
+      const unlocked = persistent.endings.map(key => endings[key].title).join(" · ");
+      const lockedCount = Object.keys(endings).length - persistent.endings.length;
+      return (isNew ? "New ending unlocked: " : "Ending replayed: ") + endings[id].title + ". " + endings[id].text + " Endings found: " + unlocked + ". " + (lockedCount ? lockedCount + " ending(s) still hidden. Open ☆ to view clues." : "All endings found. Bonus scene unlocked.");
+    }
+
+    function renderEndingGrid() {
+      els.endingGrid.innerHTML = "";
+      Object.entries(endings).forEach(([id, ending]) => {
+        const unlocked = persistent.endings.includes(id);
+        const card = document.createElement("article");
+        card.className = "ending-card" + (unlocked ? "" : " locked");
+        card.innerHTML = `
+          <h3>${unlocked ? ending.title : "Locked Ending"}</h3>
+          <p>${unlocked ? ending.text : ending.hint}</p>
+        `;
+        els.endingGrid.appendChild(card);
+      });
+      if (allEndingsUnlocked()) {
+        const card = document.createElement("article");
+        card.className = "ending-card";
+        card.innerHTML = "<h3>Bonus Scene Available</h3><p>All endings are unlocked. Open the bonus scene and choose a reward.</p>";
+        els.endingGrid.appendChild(card);
+      }
+    }
+
+    function renderRewardGrid() {
+      els.rewardGrid.innerHTML = "";
+      Object.entries(rewards).forEach(([id, reward]) => {
+        const btn = document.createElement("button");
+        btn.className = "reward-card";
+        btn.innerHTML = `<h3>${persistent.reward === id ? "Chosen: " : ""}${reward[0]}</h3><p>${reward[1]}</p>`;
+        btn.addEventListener("click", () => {
+          persistent.reward = id;
+          savePersistent();
+          showToast("Reward saved: " + reward[0]);
+          renderRewardGrid();
+        });
+        els.rewardGrid.appendChild(btn);
+      });
+    }
+
+    function openBonus() {
+      if (!allEndingsUnlocked()) {
+        showToast("Unlock every ending to open the bonus scene");
+        return;
+      }
+      renderRewardGrid();
+      document.getElementById("bonus").classList.add("show");
+    }
+
+    function allEndingsUnlocked() {
+      return Object.keys(endings).every(id => persistent.endings.includes(id));
+    }
+
+    function loadPersistent() {
+      try {
+        return JSON.parse(localStorage.getItem(storageKey)) || { endings: [], reward: null };
+      } catch (error) {
+        return { endings: [], reward: null };
+      }
+    }
+
+    function savePersistent() {
+      localStorage.setItem(storageKey, JSON.stringify(persistent));
+    }
+
+
+    function restart() {
+      state.index = 0;
+      state.warmth = 0;
+      state.trust = 0;
+      state.listening = 0;
+      state.memories = [];
+      state.locked = false;
+      state.endingId = null;
+      renderAlbum();
+      renderEndingGrid();
+      render();
+      els.start.classList.remove("hidden");
+    }
+
+    document.querySelectorAll("[data-mode]").forEach(btn => {
+      btn.addEventListener("click", () => startGame(btn.dataset.mode));
+    });
+    document.getElementById("dialogue").addEventListener("click", advance);
+    document.getElementById("restartBtn").addEventListener("click", restart);
+    document.getElementById("journalBtn").addEventListener("click", () => document.getElementById("journal").classList.add("show"));
+    document.getElementById("letterBtn").addEventListener("click", () => document.getElementById("letters").classList.add("show"));
+    document.getElementById("endingsBtn").addEventListener("click", () => {
+      renderEndingGrid();
+      document.getElementById("endings").classList.add("show");
+    });
+    document.querySelectorAll("[data-close]").forEach(btn => {
+      btn.addEventListener("click", () => document.getElementById(btn.dataset.close).classList.remove("show"));
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === " " || event.key === "Enter") advance();
+      if (event.key === "Escape") document.querySelectorAll(".overlay.show").forEach(el => el.classList.remove("show"));
+    });
+
+    renderAlbum();
+    renderEndingGrid();
+    renderRewardGrid();
+    render();
+  </script>
+</body>
+</html>
